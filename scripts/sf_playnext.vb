@@ -34,7 +34,7 @@ Sub Main(ByVal parms As Object)
     ' Handle the response
     xmlhttp.send()
     response = xmlhttp.responseText
-    hs.WriteLog ("HTTP GET", "Server returned: " & response)
+    hs.WriteLog ("Script Debug", "Server returned: " & response)
     
     ' Clean up object memory
     xmlhttp = Nothing

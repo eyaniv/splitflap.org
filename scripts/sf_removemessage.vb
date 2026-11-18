@@ -70,7 +70,7 @@ Sub Main(ByVal parms As Object)
         
     Catch ex As Exception
         ' 9. Universal safety net to prevent HomeSeer/host crashes
-        hs.WriteLog("Script Crash Exception", "Error: " & ex.Message & vbCrLf & ex.StackTrace)
+        hs.WriteLog("Script Debug", "Error: " & ex.Message & vbCrLf & ex.StackTrace)
     Finally
         ' 10. Guaranteed memory cleanup even if an error happens midway
         If xmlhttp IsNot Nothing Then

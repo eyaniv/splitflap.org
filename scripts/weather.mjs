@@ -3,6 +3,7 @@
 
 import { spawn } from 'child_process';
 
+
 const LATITUDE = 43.753223;
 const LONGITUDE = -116.38249;
 
@@ -375,10 +376,12 @@ function weather_rule_book(data) {
 }
 
 
-async function fetchWeather() {
+async function fetchWeather(debugMode) {
 
   try {
-
+    if (debugMode) {
+      console.log(`${url}`);
+    }
     const response = await fetch(url);
 
     if (!response.ok) {
@@ -389,34 +392,35 @@ async function fetchWeather() {
 
     const data = await response.json();
 
-/* Not needed for now - current weather
-    const current = data.current;
+    if (debugMode) {
 
-    console.log(
-      `--- Current Weather (${LATITUDE}, ${LONGITUDE}) ---`
-    );
-
-    console.log(
-      `Time:        ${current.time}`
-    );
-
-    console.log(
-      `Temperature: ${current.temperature_2m}°F`
-    );
-
-    console.log(
-      `Feels like:  ${current.apparent_temperature}°F`
-    );
-
-    console.log(
-      `Humidity:    ${current.relative_humidity_2m}%`
-    );
-
-    console.log(
-      `Wind Speed:  ${current.wind_speed_10m} mph`
-    );
-*/
-
+		const current = data.current;
+	
+		console.log(
+		  `--- Current Weather (${LATITUDE}, ${LONGITUDE}) ---`
+		);
+	
+		console.log(
+		  `Time:        ${current.time}`
+		);
+	
+		console.log(
+		  `Temperature: ${current.temperature_2m}°F`
+		);
+	
+		console.log(
+		  `Feels like:  ${current.apparent_temperature}°F`
+		);
+	
+		console.log(
+		  `Humidity:    ${current.relative_humidity_2m}%`
+		);
+	
+		console.log(
+		  `Wind Speed:  ${current.wind_speed_10m} mph`
+		);
+	}
+	
     /*
      * Run the rulebook.
      */
@@ -441,8 +445,11 @@ async function fetchWeather() {
 
     console.error(
       'Failed to fetch weather data:',
-      error.message
+      error.message,
+      ' ',
+      error.cause
     );
+    process.exit(1);
   }
 }
 
@@ -479,7 +486,7 @@ async function main() {
     }
   }
 
-  const messages = await fetchWeather();
+  const messages = await fetchWeather(debugMode);
 
   if (debugMode) {
       console.log(
@@ -489,7 +496,8 @@ async function main() {
   spawn(`/opt/commands/messages.sh`, [
       "whattodo",
       messages,
-      priority
+      priority,
+      14400
     ]);
   }
 }
