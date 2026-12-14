@@ -142,6 +142,12 @@ Sub Main(ByVal params As Object)
     End Try
 
     Dim status As DayStatus = GetHebcalDayStatus(targetDate, geonameId)
+
+    ' The lookup returns Nothing on failure: keep the current device values
+    If status Is Nothing Then
+        hs.WriteLog("Hebcal", "Lookup failed for " & targetDate.ToString("yyyy-MM-dd") & ", devices not updated")
+        Return
+    End If
     
     Try
     	Dim k

@@ -25,6 +25,8 @@ Sub Main(ByVal parms As Object)
     xmlhttp = CreateObject("MSXML2.ServerXMLHTTP.6.0")
     
     ' Open connection (Method, URL, Asynchronous=False)
+    ' Fail fast if the board is offline
+    xmlhttp.setTimeouts(1000, 2000, 3000, 3000)
     xmlhttp.open ("GET", url, False)
     
     ' Set necessary headers
@@ -32,9 +34,13 @@ Sub Main(ByVal parms As Object)
     ' xmlhttp.setRequestHeader ("Authorization", "Bearer YOUR_TOKEN_HERE") ' (Optional)
     
     ' Handle the response
-    xmlhttp.send()
-    response = xmlhttp.responseText
-    hs.WriteLog ("Script Debug", "Server returned: " & response)
+    Try
+        xmlhttp.send()
+        response = xmlhttp.responseText
+        hs.WriteLog ("HTTP GET", "Server returned: " & response)
+    Catch ex As Exception
+        hs.WriteLog ("HTTP Error", "Board not reachable: " & ex.Message)
+    End Try
     
     ' Clean up object memory
     xmlhttp = Nothing

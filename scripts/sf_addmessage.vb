@@ -180,6 +180,8 @@ Sub Main(ByVal parms As Object)
     
     ' 4. Build JSON (and basic escape quotes to prevent JSON breakage)
     msgtxt = msgtxt.Replace("""", "\""") 
+    ' Raw line breaks or tabs from device strings would break the JSON
+    msgtxt = msgtxt.Replace(vbCr, "").Replace(vbLf, "\n").Replace(vbTab, " ")
     
     url = "http://192.168.1.160:3000/api/board/LCL836/messages"
     payload = "{""id"": """ & msgid & """, ""text"": """ & msgtxt & """"
@@ -196,13 +198,19 @@ Sub Main(ByVal parms As Object)
     ' 5. Safely execute HTTP POST
     Try
         xmlhttp = CreateObject("MSXML2.ServerXMLHTTP.6.0")
+        ' Fail fast if the board is offline (resolve, connect, send, receive in ms)
+        xmlhttp.setTimeouts(1000, 2000, 3000, 3000)
         xmlhttp.open("POST", url, False)
         xmlhttp.setRequestHeader("Content-Type", "application/json")
         xmlhttp.send(payload)
         
         response = xmlhttp.responseText
-        ' hs.WriteLog("HTTP POST Success", "Server returned: " & response)
-        hs.WriteLog("HTTP Success", "Successful update to the board")
+        Dim statusCode As Integer = Convert.ToInt32(xmlhttp.status)
+        If statusCode >= 200 AndAlso statusCode < 300 Then
+            hs.WriteLog("HTTP Success", "Successful update to the board")
+        Else
+            hs.WriteLog("HTTP Error", "Board returned " & statusCode & " for id " & msgid & ": " & response)
+        End If
     Catch ex As Exception
         hs.WriteLog("HTTP Error", "Network or server failure: " & ex.Message)
     Finally

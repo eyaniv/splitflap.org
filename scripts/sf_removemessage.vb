@@ -50,6 +50,8 @@ Sub Main(ByVal parms As Object)
         End If
         
         ' Open connection (Method, URL, Asynchronous=False)
+        ' Fail fast if the board is offline (resolve, connect, send, receive in ms)
+        xmlhttp.setTimeouts(1000, 2000, 3000, 3000)
         xmlhttp.open("DELETE", url, False)
         
         ' Set necessary headers
@@ -70,7 +72,7 @@ Sub Main(ByVal parms As Object)
         
     Catch ex As Exception
         ' 9. Universal safety net to prevent HomeSeer/host crashes
-        hs.WriteLog("Script Debug", "Error: " & ex.Message & vbCrLf & ex.StackTrace)
+        hs.WriteLog("Script Crash Exception", "Error: " & ex.Message & vbCrLf & ex.StackTrace)
     Finally
         ' 10. Guaranteed memory cleanup even if an error happens midway
         If xmlhttp IsNot Nothing Then
